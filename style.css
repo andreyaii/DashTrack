@@ -466,8 +466,8 @@ html.dark .btn-secondary:hover{border-color:var(--primary);color:var(--primary);
 html.dark .tag-filter-btn{background:#1a1a2e;border-color:var(--border);}
 html.dark .comment-box{background:#252545;border-color:var(--border);}
 html.dark .comment-box:focus{background:#2d2d4e;}
-html.dark .form-input,html.dark .form-select,html.dark .form-textarea{background:#252545;border-color:var(--border);color:var(--text);}
-html.dark .form-input:focus,html.dark .form-select:focus,html.dark .form-textarea:focus{background:#2d2d4e;}
+html.dark .form-input,html.dark .form-select,html.dark .form-textarea,html.dark .search-box input{background:#252545;border-color:var(--border);color:var(--text);}
+html.dark .form-input:focus,html.dark .form-select:focus,html.dark .form-textarea:focus,html.dark .search-box input:focus{background:#2d2d4e;}
 html.dark .thumb-upload{border-color:var(--border);}
 html.dark .pagination{background:#1a1a2e;}
 html.dark .page-btn{background:#252545;border-color:var(--border);}
