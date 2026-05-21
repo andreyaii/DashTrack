@@ -538,7 +538,13 @@ function canSeeStatus(g) {
     } else {
       if (activeStage !== 'all') list = list.filter(g => g.stage === activeStage);
       if (activeTag   !== 'all') list = list.filter(g => g.tag   === activeTag);
-      if (query) list = list.filter(g => g.title.toLowerCase().includes(query) || g.groupNum.toLowerCase().includes(query));
+      if (query) {
+        list = list.filter(g => 
+          g.title.toLowerCase().includes(query) || 
+          g.groupNum.toLowerCase().includes(query) || 
+          g.status.toLowerCase().includes(query)
+        );
+      }
       const stagePart = activeStage === 'all' ? 'All Projects' : activeStage;
       const tagPart   = activeTag   !== 'all' ? ` — ${activeTag}` : '';
       document.getElementById('sectionLabel').textContent = query ? `Results for "${query}"` : stagePart + tagPart;
@@ -628,7 +634,13 @@ function canSeeStatus(g) {
     let list = groups;
     if (activeStage!=='all') list=list.filter(g=>g.stage===activeStage);
     if (activeTag!=='all')   list=list.filter(g=>g.tag===activeTag);
-    if (query) list=list.filter(g=>g.title.toLowerCase().includes(query)||g.groupNum.toLowerCase().includes(query));
+    if (query) {
+      list = list.filter(g => 
+        g.title.toLowerCase().includes(query) || 
+        g.groupNum.toLowerCase().includes(query) || 
+        g.status.toLowerCase().includes(query)
+      );
+    }
     const tp = Math.ceil(list.length/PAGE_SIZE);
     currentPage = Math.max(1, Math.min(currentPage+dir, tp));
     renderGrid(); window.scrollTo({top:0,behavior:'smooth'});
