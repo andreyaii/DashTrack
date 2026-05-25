@@ -69,9 +69,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
       });
  
-      // groups = groups.filter(g => isVisibleStatus(g.status)); 
-      
- 
       faculties = (data.faculties || []).map(row => {
         let facultyId = '';
         let displayName = '';
@@ -104,12 +101,12 @@ document.addEventListener("DOMContentLoaded", () => {
       ratings = {}; comments = {}; favorites = {}; insights = {};
  
       (data.feedback || []).forEach(row => {
-        const gid    = String(row[0] || '').trim();   // A groupId
-        const name   = String(row[2] || '').trim();   // C facultyName
-        const rating = Number(row[3] || 0);           // D rating
-        const text   = String(row[4] || '').trim();   // E comment
-        const dbId   = String(row[6] || generateId()).trim(); // G commentId
-        const isFav  = String(row[7] || '').trim().toUpperCase() === 'TRUE'; // H isFavorite
+        const gid    = String(row[0] || '').trim();
+        const name   = String(row[2] || '').trim();
+        const rating = Number(row[3] || 0);
+        const text   = String(row[4] || '').trim();
+        const dbId   = String(row[6] || generateId()).trim();
+        const isFav  = String(row[7] || '').trim().toUpperCase() === 'TRUE';
         if (!gid) return;
         if (!ratings[gid]) ratings[gid] = {};
         if (rating > 0 && name) ratings[gid][name.toLowerCase()] = rating;
@@ -155,50 +152,57 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentPage = 1;
   const PAGE_SIZE = 12;
 
-function cleanStatusText(status) {
-  return String(status || '').replace(/\s+/g, ' ').trim();
-}
-
-function normalizeStatus(status) {
-  return cleanStatusText(status).replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-}
-
-function isVisibleStatus(status) {
-  const clean = normalizeStatus(status);
-
-  // blank = hidden
-  // old "Not Approved" rows = hidden
-  // "Approved" and names = visible
-  return clean !== '' && clean !== 'notapproved';
-}
-
-function statusDisplayText(status) {
-  const raw = cleanStatusText(status);
-  if (!isVisibleStatus(raw)) return '';
-
-  if (normalizeStatus(raw) === 'approved') {
-    return 'Approved';
+  function cleanStatusText(status) {
+    return String(status || '').replace(/\s+/g, ' ').trim();
   }
 
-  return `${raw}`;
-}
+  function normalizeStatus(status) {
+    return cleanStatusText(status).replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  }
 
-function statusClass(status) {
-  return normalizeStatus(status) === 'approved' ? 'approved' : 'assigned';
-}
+  function isVisibleStatus(status) {
+    const clean = normalizeStatus(status);
+    return clean !== '' && clean !== 'notapproved';
+  }
 
-function statusBadgeHTML(status, extraClass = '') {
-  const text = statusDisplayText(status);
-  if (!text) return '';
+  function statusDisplayText(status) {
+    const raw = cleanStatusText(status);
+    if (!isVisibleStatus(raw)) return '';
+    if (normalizeStatus(raw) === 'approved') return 'Approved';
+    return `${raw}`;
+  }
 
-  return `<span class="status-badge ${statusClass(status)} ${extraClass}">${escapeHtml(text)}</span>`;
-}
+  function statusClass(status) {
+    return normalizeStatus(status) === 'approved' ? 'approved' : 'assigned';
+  }
 
-function canSeeStatus(g) {
-  return currentRole === 'faculty' || 
-         (currentRole === 'student' && g.id === loggedInStudentId);
-}
- 
+  function statusBadgeHTML(status, extraClass = '') {
+    const text = statusDisplayText(status);
+    if (!text) return '';
+    return `<span class="status-badge ${statusClass(status)} ${extraClass}">${escapeHtml(text)}</span>`;
+  }
+
+  function canSeeStatus(g) {
+    return currentRole === 'faculty' ||
+           (currentRole === 'student' && g.id === loggedInStudentId);
+  }
+
+  // ── Name normalization helpers for My Teams matching ──
+  function normalizeName(s) {
+    return String(s || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  }
+
+  function extractLastName(name) {
+    const trimmed = String(name || '').trim();
+    if (trimmed.includes(',')) {
+      // "Arellano, Catherine" → "arellano"
+      return trimmed.split(',')[0].replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    }
+    // "Catherine Arellano" → "arellano"
+    const parts = trimmed.split(/\s+/);
+    return (parts[parts.length - 1] || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  }
+
   // ── Role selection ──
   window.chooseRole = function(role) {
     if (role === 'faculty') {
@@ -235,7 +239,7 @@ function canSeeStatus(g) {
         err.style.display = 'none';
         currentRole = 'student';
         loggedInStudentId = result.groupId;
-        loggedInStudentPin = pin; // Store PIN for future updates
+        loggedInStudentPin = pin;
         if (!comments[loggedInStudentId]) comments[loggedInStudentId] = [];
         comments[loggedInStudentId] = (result.feedback || []).map(row => {
           const name = String(row[2] || '').trim();
@@ -284,7 +288,7 @@ function canSeeStatus(g) {
         err.style.display = 'none';
         currentRole    = 'faculty';
         currentFaculty = result.facultyName;
-        currentFacultyPin = pin; // Store PIN for future write actions
+        currentFacultyPin = pin;
         groups = (result.projects || []).map(row => {
           const rawId = String(row[0] || 'Unknown').trim();
           const rawStage = String(row[4] || '').trim();
@@ -340,12 +344,12 @@ function canSeeStatus(g) {
         });
         ratings = {}; comments = {}; favorites = {}; insights = {};
         (result.feedback || []).forEach(row => {
-          const gid    = String(row[0] || '').trim();   // A groupId
-          const name   = String(row[2] || '').trim();   // C facultyName
-          const rating = Number(row[3] || 0);           // D rating
-          const text   = String(row[4] || '').trim();   // E comment
-          const dbId   = String(row[6] || generateId()).trim(); // G commentId
-          const isFav  = String(row[7] || '').trim().toUpperCase() === 'TRUE'; // H isFavorite
+          const gid    = String(row[0] || '').trim();
+          const name   = String(row[2] || '').trim();
+          const rating = Number(row[3] || 0);
+          const text   = String(row[4] || '').trim();
+          const dbId   = String(row[6] || generateId()).trim();
+          const isFav  = String(row[7] || '').trim().toUpperCase() === 'TRUE';
           if (!gid) return;
           if (!ratings[gid]) ratings[gid] = {};
           if (rating > 0 && name) ratings[gid][name.toLowerCase()] = rating;
@@ -530,8 +534,36 @@ function canSeeStatus(g) {
     updateStats(); buildTagDropdown();
     const grid = document.getElementById('cardGrid');
     let list = groups;
- 
-    if (currentRole === 'student') {
+
+    // ── My Teams tab ──
+    if (activeStage === 'myteams') {
+  if (!currentFaculty) {
+    list = [];
+  } else {
+    const me         = normalizeName(currentFaculty);
+    const meLastName = extractLastName(currentFaculty);
+
+    list = list.filter(g => {
+      const normalizedStatus = normalizeName(g.status || '');
+
+      // Skip blank, "approved", or "notapproved" — these are not assignments
+      if (!normalizedStatus || normalizedStatus === 'approved' || normalizedStatus === 'notapproved') {
+        return false;
+      }
+
+      // Status must contain the faculty's full normalized name
+      if (me.length > 3 && normalizedStatus.includes(me)) return true;
+
+      // Fallback: last name match — only if status looks like a name (not a keyword)
+      if (meLastName.length > 4 && normalizedStatus.includes(meLastName)) return true;
+
+      return false;
+    });
+  }
+      document.getElementById('sectionLabel').textContent = 'My Teams';
+      grid.style.cssText = '';
+    }
+    else if (currentRole === 'student') {
       list = list.filter(g => g.id === loggedInStudentId);
       document.getElementById('sectionLabel').textContent = 'My Project Proposal';
       grid.style.cssText = 'display:flex;justify-content:center;align-items:flex-start;padding-top:40px;min-height:300px;';
@@ -557,7 +589,11 @@ function canSeeStatus(g) {
     }
  
     if (!list.length) {
-      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><h3>${groups.length?'No results found':'No approved groups yet'}</h3><p>${groups.length?'Try a different search or filter.':'Click "+ Add Group" to start adding proposals.'}</p></div>`;
+      if (activeStage === 'myteams') {
+        grid.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><h3>No teams assigned to you yet.</h3><p>Groups will appear here once linked by your department admin.</p></div>`;
+      } else {
+        grid.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><h3>${groups.length?'No results found':'No approved groups yet'}</h3><p>${groups.length?'Try a different search or filter.':'Click "+ Add Group" to start adding proposals.'}</p></div>`;
+      }
       document.getElementById('pagination').style.display = 'none';
       return;
     }
@@ -577,6 +613,9 @@ function canSeeStatus(g) {
     else { renderPagination(list.length, totalPages); }
   }
  
+  // ── Card HTML ──
+  // The card uses flex-column layout so the footer is always pinned to the bottom,
+  // keeping stars perfectly aligned across all cards regardless of title/desc length.
   function cardHTML(g, i) {
     const thumb = g.thumb || svgThumb(i);
     const avg   = groupAvgRating(g.id);
@@ -589,19 +628,19 @@ function canSeeStatus(g) {
       if (mr > 0) reviewedBadge = `<span class="card-reviewed-badge-footer">✓ REVIEWED</span>`;
     }
     return `
-    <div class="card" id="card-${escapeHtml(g.id)}" style="animation-delay:${delay}s">
+    <div class="card" id="card-${escapeHtml(g.id)}" style="animation-delay:${delay}s;display:flex;flex-direction:column;">
       <div class="card-thumb">
         <img src="${thumb}" alt="${escapeHtml(g.title)}" onerror="this.src='${svgThumb(i)}'"/>
         ${canSeeStatus(g) ? statusBadgeHTML(g.status, 'thumb-status-badge') : ''}
         <div class="thumb-badge">${escapeHtml(g.tag||'—')}</div>
       </div>
-      <div class="card-body">
+      <div class="card-body" style="flex:1;display:flex;flex-direction:column;">
         ${currentRole==='faculty'?'':`<div class="card-group-num">Group ${escapeHtml(g.groupNum)}</div>`}
         <div class="card-title">${escapeHtml(g.title)}</div>
         <div class="card-desc">${g.desc}</div>
       </div>
       ${showRating ? `
-      <div class="card-footer">
+      <div class="card-footer" style="margin-top:auto;">
         <div class="card-footer-stars">${starsHTML(avg)}</div>
         <div class="card-footer-meta">
           ${reviewedBadge}
@@ -689,7 +728,6 @@ function canSeeStatus(g) {
     const editWrap = document.getElementById('cmEditBtnWrap');
     if (currentRole === 'student') {
       editWrap.innerHTML = `<button class="cm-edit-toggle-btn" id="cmEditToggleBtn" onclick="toggleEditPanel()">✏️ Edit Proposal</button>`;
-      // Populate edit fields
       document.getElementById('studentEditTitle').value = g.title || '';
       document.getElementById('studentEditDesc').value  = g.desc.replace(/<br\s*\/?>/gi, '\n');
     } else {
@@ -727,7 +765,7 @@ function canSeeStatus(g) {
     }
     const newTitle = document.getElementById('studentEditTitle').value.trim();
     const newDesc  = document.getElementById('studentEditDesc').value.trim();
-    const newProp  = document.getElementById('studentEditProposal').value.trim();
+    const newProp  = document.getElementById('studentEditProposal') ? document.getElementById('studentEditProposal').value.trim() : '';
     const msg      = document.getElementById('studentEditSavedMsg');
     
     if (!newTitle || !newDesc) { alert('Please complete title and description.'); return; }
@@ -769,11 +807,11 @@ function canSeeStatus(g) {
         closeEditPanel();
       }, 1200);
     } catch (err) {
-      console.error("Fetch Error:", err); // Look at this in your Console!
-      msg.textContent = '⚠ ' + err.message; // This will show the real error on the button
+      console.error("Fetch Error:", err);
+      msg.textContent = '⚠ ' + err.message;
       msg.style.color = '#ef4444';
     }
-};
+  };
  
   // ── Faculty section ──
   function renderFacultySection(gid) {
@@ -855,7 +893,8 @@ function canSeeStatus(g) {
       m.textContent = '⚠️ Save failed' + (err.message ? ': ' + err.message : '');
       m.style.color = '#ef4444';
     }
-  }; 
+  };
+
   // ── Student section ──
   function renderStudentSection(gid) {
     const allComments = groupAllComments(gid);
